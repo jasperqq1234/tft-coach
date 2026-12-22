@@ -17,6 +17,8 @@ want('心鋼三隻＋弓棒', 'heartsteel', S('2-2', 4, 16, 100, K(['Kayn', 2], 
 want('K/DA 莉莉亞2 妮可2', 'kda-reroll', S('2-2', 4, 16, 100, K(['Lillia', 2], ['Neeko', 2], 'Gragas'), pt('淚拳')), 3);
 want('賈克斯2 納瑟斯1 莉莉亞1', 'jaxdd', S('2-3', 4, 18, 100, K(['Jax', 2], 'Nasus', 'Lillia'), pt('劍淚')), 1);
 want('希格斯2 柯布柯 弓棒', 'hyperpop-reroll', S('2-2', 4, 16, 100, K(['Ziggs', 4], 'Kobuko', 'Lulu'), pt('弓棒')), 2);
+want('搖滾樂三隻＋弓棒', 'rock-idol', S('2-2', 4, 16, 100, K(['Olaf', 2], 'Varus', 'Camille'), pt('弓棒')));
+want('搖滾樂四隻＋劍拳', 'rock-idol', S('2-5', 5, 30, 90, K(['Olaf', 3], ['Varus', 3], 'Camille', 'Swain'), pt('劍拳')));
 show('空白 2-1', S('2-1', 4, 10, 100));
 show('2-5 姬亞娜3 劍拳', S('2-5', 4, 24, 90, { DA_Qiyana19: 3, DA_Kennen19: 3, DA_Ekko19: 1, DA_Gragas19: 1 }, ['BFSword', 'SparringGloves', 'TearOfTheGoddess', 'SparringGloves']));
 show('同上 同行2', S('2-5', 4, 24, 90, { DA_Qiyana19: 3, DA_Kennen19: 3, DA_Ekko19: 1, DA_Gragas19: 1 }, ['BFSword', 'SparringGloves', 'TearOfTheGoddess', 'SparringGloves']), { 'samira-qiyana': 2 });

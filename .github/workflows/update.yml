@@ -45,8 +45,11 @@ jobs:
       - name: 需要人工處理的事寫進 Issue
         run: |
           UPDATE_NOTES="$RUNNER_TEMP/notes.md"
-          [ -s "$UPDATE_NOTES" ] || exit 0
           title='陣容資料：需要人工處理'
-          { cat "$UPDATE_NOTES"; printf '\n\n每天自動檢查，內容會直接更新在這裡。處理完可以關閉。\n'; } > "$RUNNER_TEMP/body.md"
           num=$(gh issue list --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ ! -s "$UPDATE_NOTES" ]; then   # 都處理完了，把舊提醒關掉
+            if [ -n "$num" ]; then gh issue close "$num" --comment '目前沒有需要人工處理的項目，自動關閉。'; fi
+            exit 0
+          fi
+          { cat "$UPDATE_NOTES"; printf '\n\n每天自動檢查，內容會直接更新在這裡。處理完可以關閉。\n'; } > "$RUNNER_TEMP/body.md"
           if [ -n "$num" ]; then gh issue edit "$num" --body-file "$RUNNER_TEMP/body.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"; fi
