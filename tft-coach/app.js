@@ -1,8 +1,10 @@
 (() => {
   const D = window.TFT, { R, name: rn, RULE } = Engine, E = Engine.setup(D, ROUTES, ELITE), $ = s => document.querySelector(s), U = D.units, I = D.items, KEY = 'tft-coach-2';
-  const blank = () => ({ round: '2-1', lv: null, gold: null, hp: 100, xp: null, capt: 0, units: {}, parts: [], items: [], contest: {}, sel: null, kind: 'all', sort: 'fit' });
+  const blank = () => ({ round: '2-1', lv: null, gold: null, hp: 100, xp: null, capt: 0, units: {}, parts: [], items: [], contest: {}, sel: null, kind: 'all', by: null });
   let S = blank(); try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
   let res = [], timer;
+  // 還沒選牌：成型率先不顯示，照前四率排；選牌後預設照推薦排，手動選過排序（by）就照手動的
+  const idle = () => !S.parts.length && !S.items.length && !Object.keys(S.units).length, sortBy = () => idle() ? 'top4' : S.by || 'fit', t4 = r => r.comp.n ? r.comp.top4 : -1, byTop4 = (a, b) => t4(b) - t4(a);
   const live = c => { const a = Engine.auto(S.round, c || E.comps.find(x => x.slug === S.sel)); return { ...S, lv: S.lv ?? a.lv, gold: S.gold ?? a.gold, xp: S.xp ?? (S.lv === null || S.lv === a.lv ? a.xp : null) }; };   // 沒手動填的等級、經驗、金幣，照這套的節奏估
   const pic = k => window.IMG?.[k] || `img/${k}.png`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -31,7 +33,7 @@
   const seed = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
   const run = (c, st, N) => Engine.evaluate(E, c, st, S.contest[c.slug] || 0, run.pairs, N, seed(c.slug));
   function calc() {
-    run.pairs = Engine.allPairs(S.parts); res = E.comps.map(c => run(c, live(c), 1000)).sort(Engine.order);
+    run.pairs = Engine.allPairs(S.parts); res = E.comps.map(c => run(c, live(c), 1000)).sort(idle() ? byTop4 : Engine.order);
     // 再拿到幾張主 C 就會變綠燈
     for (const r of res.filter(r => r.light === 'yellow' && (r.comp.type === 'reroll' || +S.round[0] >= 4)).slice(0, 4)) for (const n of [1, 2, 3]) { const id = r.comp.carry, t = { ...live(r.comp), units: { ...S.units, [id]: (S.units[id] || 0) + n } }; if (run(r.comp, t, 400).light === 'green') { r.next = n; break; } }
     render();
@@ -54,19 +56,19 @@
   function banner() {
     const g = res.filter(r => r.light === 'green'), y = res.filter(r => r.light === 'yellow').slice(0, 3), any = res[0].light !== 'none', b = $('#banner'), low = S.hp <= 45 || +S.round[0] >= 4 && S.hp <= 60;
     const board = Object.keys(S.units).filter(id => S.units[id] >= 3).sort((a, c) => U[c].c - U[a].c).slice(0, 5).map(id => U[id].n), T = live(), strong = board.length ? `先上 2 星的${board.join('、')}` : '先湊任何 2 星棋子上場', dl = r => R(S.round) >= R(r.comp.decide) ? '已經到決定時間' : `最晚 ${r.comp.decide} 決定`;
-    if (!any) { b.className = 'none'; b.innerHTML = '<strong>先點你的散件和棋子</strong><p>下面目前只按版本強度和空手機率排序，還沒有針對你的牌。</p>'; return; }
+    if (!any) { b.className = 'none'; b.innerHTML = '<strong>先點你的散件和棋子</strong><p>目前按金牌到翡翠的前四率排序。選牌後會改成照你的牌推薦，並開始算成型率。</p>'; return; }
     if (g.length) { b.className = 'green'; b.innerHTML = `<strong>可以定：${g[0].comp.name}</strong><p>${why(g[0])}。照右邊步驟走。${g[1] ? `也可以走${g[1].comp.name}。` : ''}${low ? `血量偏低，${strong}，不要再存錢。` : ''}</p>`; }
     else if (y.length && R(S.round) >= R(y[0].comp.decide)) { b.className = 'yellow'; b.innerHTML = `<strong>該決定了：最接近的是${y[0].comp.name}</strong><p>${why(y[0])}。${y[0].next ? `再拿 ${y[0].next} 張${nm(y[0].comp.carry)}會更穩。` : '條件還不夠好，目標放在保前四。'}${low ? `血量偏低，${strong}。` : ''}</p>`; }
     else if (y.length) { b.className = 'yellow'; b.innerHTML = `<strong>可以考慮：${y[0].comp.name}</strong><p>${why(y[0])}。${next(y[0])}，${dl(y[0])}。</p>${y.length > 1 ? `<ul>${y.slice(1).map(r => `<li>也留意${r.comp.name}：${why(r, 2)}</li>`).join('')}</ul>` : ''}${low ? `<p>血量偏低，${strong}。</p>` : ''}`; }
     else { const r = res[0]; b.className = 'red'; b.innerHTML = `<strong>別硬湊，先保血</strong><p>${strong}，裝備先合來用。目前最接近的是${r.comp.name}，${dl(r)}。</p>`; }
   }
   function list() {
-    const seg = (el, k, o) => $(el).innerHTML = Object.entries(o).map(([v, t]) => `<button type="button" data-${k}="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('');
+    const seg = (el, k, o) => $(el).innerHTML = Object.entries(o).map(([v, t]) => `<button type="button" data-${k}="${v}" aria-pressed="${(k === 'sort' ? sortBy() : S[k]) === v}"${k === 'sort' && v !== 'top4' && idle() ? ' disabled title="選牌後才能用"' : ''}>${t}</button>`).join('');
     seg('#kind', 'kind', { all: '全部', reroll: '賭陣', fast: '營運' }); seg('#sort', 'sort', { fit: '推薦', end: '成型率', top4: '前四率' });
-    let a = res.filter(r => S.kind === 'all' || (S.kind === 'reroll') === (r.comp.type === 'reroll')); if (S.sort === 'end') a = [...a].sort((x, y) => y.f.end - x.f.end); if (S.sort === 'top4') a = [...a].sort((x, y) => (y.comp.top4 || 0) - (x.comp.top4 || 0));
+    let a = res.filter(r => S.kind === 'all' || (S.kind === 'reroll') === (r.comp.type === 'reroll')); const by = sortBy(); if (by === 'end') a = [...a].sort((x, y) => y.f.end - x.f.end); if (by === 'top4') a = [...a].sort(byTop4);
     $('#rows').innerHTML = a.map(r => { const c = r.comp, k = S.contest[c.slug] || 0; return `<article class="comp ${r.light}${c.slug === S.sel ? ' sel' : ''}" data-sel="${c.slug}" tabindex="0">
       <div class="top"><span class="lamp">${LAMP[r.light]}</span><strong>${c.name}</strong>${EL(c)}<span class="ty">${TYPE[c.type]}</span><span class="vs">同行<button type="button" data-vs="${c.slug},-1" aria-label="同行減少">−</button><b>${k}</b><button type="button" data-vs="${c.slug},1" aria-label="同行增加">＋</button></span></div>
-      ${r.light === 'none' ? '' : `<p class="why">${why(r)}</p>`}<div class="stats"><div class="hi" title="開局羈絆、解鎖進度、過渡場面和最終陣容，跟你手上棋子的符合程度"><b>${r.light === 'none' ? '–' : Math.round(r.u.piece * 100) + '%'}</b><span>棋子契合</span></div><div class="hi" title="${c.end.by} 前湊齊：${goalText(c.end.g)}"><b>${pct(r.f.end)}</b><span>成型率</span></div><div class="hi" title="${c.mid.by} 前湊齊：${goalText(c.mid.g)}"><b>${pct(r.f.mid)}</b><span>穩血率</span></div><div><b>${r.i.fit === null ? '–' : Math.round(r.i.fit * 100) + '%'}</b><span>裝備契合</span></div><div><b>${c.n ? (c.top4 * 100).toFixed(1) + '%' : '–'}</b><span>前四率</span></div><div><b>${c.n ? (c.win * 100).toFixed(1) + '%' : '–'}</b><span>勝率</span></div></div>
+      ${r.light === 'none' ? '' : `<p class="why">${why(r)}</p>`}<div class="stats"><div class="hi" title="開局羈絆、解鎖進度、過渡場面和最終陣容，跟你手上棋子的符合程度"><b>${r.light === 'none' ? '–' : Math.round(r.u.piece * 100) + '%'}</b><span>棋子契合</span></div><div class="hi" title="${c.end.by} 前湊齊：${goalText(c.end.g)}"><b>${r.light === 'none' ? '–' : pct(r.f.end)}</b><span>成型率</span></div><div class="hi" title="${c.mid.by} 前湊齊：${goalText(c.mid.g)}"><b>${r.light === 'none' ? '–' : pct(r.f.mid)}</b><span>穩血率</span></div><div><b>${r.i.fit === null ? '–' : Math.round(r.i.fit * 100) + '%'}</b><span>裝備契合</span></div><div><b>${c.n ? (c.top4 * 100).toFixed(1) + '%' : '–'}</b><span>前四率</span></div><div><b>${c.n ? (c.win * 100).toFixed(1) + '%' : '–'}</b><span>勝率</span></div></div>
       <div class="line">${c.final.map(u => tile(u.id, { off: !S.units[u.id] })).join('')}</div></article>`; }).join('');
   }
   function todo(r) {
@@ -103,7 +105,7 @@
       <h4>最終站位（上面是前排）</h4><div class="board">${[0, 1, 2, 3].map(y => `<div>${hex.slice(y * 7, y * 7 + 7).map(u => `<div class="hex">${u ? tile(u.id, { gear: u.i, off: !S.units[u.id] }) : ''}</div>`).join('')}</div>`).join('')}</div>
       ${lock.length ? `<h4>解鎖進度</h4><table>${lock.map(u => lockRow(r, u.id)).join('')}</table>` : ''}
       <div class="two"><div><h4>海克斯優先順序</h4><p>${c.aug.map(a => AUG[a] || a).join(' → ')}</p></div><div><h4>選秀優先順序</h4><p>${c.carousel.map(iname).join(' → ')}</p></div></div>
-      <h4>撞同行或沒中時的備案</h4><div class="pv">${pv.map(p => `<button type="button" data-sel="${p.r.comp.slug}"><b>${p.r.comp.name}</b>　成型率 ${pct(p.r.f.end)}<br><span>${p.share.length ? '共用裝備：' + p.share.map(iname).join('、') : '裝備大多要重合'}</span></button>`).join('')}</div>
+      <h4>撞同行或沒中時的備案</h4><div class="pv">${pv.map(p => `<button type="button" data-sel="${p.r.comp.slug}"><b>${p.r.comp.name}</b>${r.light === 'none' ? '' : `　成型率 ${pct(p.r.f.end)}`}<br><span>${p.share.length ? '共用裝備：' + p.share.map(iname).join('、') : '裝備大多要重合'}</span></button>`).join('')}</div>
       <h4>${D.rank}的表現</h4>${c.n ? `<table><tr><th>平均名次</th><th>前四率</th><th>勝率</th><th>這區間排名</th><th>場次</th></tr><tr><td>${c.avg.toFixed(2)}</td><td>${(c.top4 * 100).toFixed(1)}%</td><td>${(c.win * 100).toFixed(1)}%</td><td>${rk} / ${res.filter(x => x.comp.n).length}</td><td>${(c.n / 1e4).toFixed(1)} 萬</td></tr></table>` : '<p>MetaTFT 目前沒有這套的足夠資料，所以不顯示勝率。</p>'}
       <p class="src"><a href="https://www.metatft.com/comps" target="_blank" rel="noopener">MetaTFT</a>　<a href="https://tftacademy.com/tierlist/comps/set-19-${c.slug}" target="_blank" rel="noopener">TFTAcademy：${c.tier} 級，${c.updated} 更新</a>${el ? `　<a href="https://op.gg/zh-tw/tft/challenger-picks${el.deck ? `?deckId=${el.deck}#tier-list-comp-${el.deck}` : ''}" target="_blank" rel="noopener">OP.GG 菁英推薦：${el.tier}${el.tier.length === 1 ? ' 級' : ''}</a>` : ''}</p>
       <div class="note"><p><b>成型率</b>：${c.end.by} 前湊齊${goalText(c.end.g)}。<b>穩血率</b>：${c.mid.by} 前湊齊${goalText(c.mid.g)}。</p><p>用 Set 19 商店機率模擬 1,000 局得出，誤差約 3 個百分點。假設每回合平均多 ${RULE.extra} 金（連勝敗、打怪等），每個同行拿走 3 到 6 張。解鎖時間照你手上的棋子估；古典樂抓每隻每場約迷住 13 秒，是我的估計，按回合＋會自動累加，也可以在解鎖進度改成遊戲裡的實際秒數。</p><p>勝率和前四率是${D.rank}所有玩家的平均，不是你這局的勝率。版本 ${D.patch}，資料時間 ${new Date(D.fetched).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' })}。菁英推薦是 2026/12/22 人工整理。</p><p>這是玩家自製的非官方工具，與 Riot Games 無關，也未獲其認可。遊戲名稱與圖片的權利屬於 Riot Games。</p></div></div>`;
@@ -119,9 +121,9 @@
     if (press(e, 1)) return; const t = e.target.closest('button,[data-sel]'); if (!t) return; const d = t.dataset;
     if (d.step) { const [k, v] = d.step.split(','); if (k === 'round') { const a = R(S.round), b = Math.max(0, Math.min(34, a + +v)), g = Engine.captGain(E, S, Math.min(a, b)); S.round = rn(b); if (a !== b) S.capt = clamp('capt', (S.capt || 0) + Math.sign(b - a) * g); S.gold = null; if (S.lv !== null && S.lv <= Engine.auto(S.round).lv) S.lv = null; } else S[k] = clamp(k, (live()[k] ?? 0) + +v); if (k === 'lv') S.xp = null; e.preventDefault(); change(); }
     else if (d.vs) { const [k, v] = d.vs.split(','); S.contest[k] = Math.max(0, Math.min(3, (S.contest[k] || 0) + +v)); later(); }
-    else if (d.kind) { S.kind = d.kind; list(); } else if (d.sort) { S.sort = d.sort; list(); }
+    else if (d.kind) { S.kind = d.kind; list(); } else if (d.sort) { if (!idle()) { S.by = d.sort; list(); later(); } }
     else if (d.sel) { S.sel = d.sel; inputs(); list(); detail(); $('#detail').scrollTop = 0; later(); }
-    else if (t.id === 'reset') { S = { ...blank(), kind: S.kind, sort: S.sort }; $('#q').value = ''; change(); }
+    else if (t.id === 'reset') { S = { ...blank(), kind: S.kind }; $('#q').value = ''; change(); }
   });
   document.addEventListener('change', e => { const k = e.target.dataset.num; if (!k) return; const v = parseInt(e.target.value, 10); S[k] = Number.isNaN(v) ? (k === 'xp' || k === 'lv' || k === 'gold' ? null : S[k]) : clamp(k, v); change(); });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.comp')) e.target.click(); });

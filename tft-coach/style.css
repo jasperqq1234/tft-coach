@@ -52,3 +52,4 @@ table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:5px 12p
 .cap{display:inline-flex;vertical-align:middle} .cap button{width:26px;height:26px} .cap input{height:26px;font-size:14px} td b{font-weight:700} .src{margin-top:8px;font-size:13px}
 .ty,.vs{white-space:nowrap} @media(max-width:1500px){.comp .ty{display:none}}
 #fresh{color:var(--dim);font-size:13px;white-space:nowrap} #fresh.old{color:var(--wait)}
+button:disabled{opacity:.45;cursor:default} button:disabled:hover{border-color:var(--line)}
