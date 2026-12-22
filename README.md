@@ -17,8 +17,13 @@
 | `node tft-coach/tools/update.mjs` | 改版後重抓資料並重新打包 |
 | `node tft-coach/tools/bundle.mjs` | 只重新打包 `index.html` |
 | `node tft-coach/tools/test.cjs` | 驗算機率和開局反推 |
+| `node tft-coach/tools/check.cjs` | 上線前檢查資料是否完整 |
 
 原始碼在 `tft-coach/`，根目錄的 `index.html` 是產生出來的，不要直接改。`routes.js`（中文步驟）和 `elite.js`（菁英推薦）要人工更新。
+
+## 每日更新
+
+GitHub Actions 每天台灣時間早上約 6:17 自動更新勝率、最終陣容、裝備和評級，檢查通過才上線；來源異常時沿用前一次的資料。中文步驟、菁英推薦、解鎖條件和新陣容要人工處理，需要時會自動開一個 Issue 列出來。
 
 ## 數字怎麼來
 

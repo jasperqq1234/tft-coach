@@ -1,0 +1,52 @@
+name: 每日更新陣容資料
+
+on:
+  schedule:
+    - cron: '17 22 * * *'   # 台灣時間每天早上 6:17（GitHub 忙的時候會晚一點）
+  workflow_dispatch:         # 在 Actions 頁面可以手動按
+  push:                      # 改了更新程式或陣容路線時也跑一次
+    branches: [main]
+    paths: ['.github/workflows/update.yml', 'tft-coach/tools/**', 'tft-coach/routes.js', 'tft-coach/elite.js']
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPDATE_NOTES: ${{ runner.temp }}/notes.md
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 抓資料並重新打包
+        run: node tft-coach/tools/update.mjs
+
+      - name: 上線前檢查
+        run: node tft-coach/tools/check.cjs
+
+      - name: 有變動才上傳
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo '沒有變動'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "更新陣容資料 $(TZ=Asia/Taipei date +%F)"
+          git push
+          # 機器人的上傳不一定會觸發 GitHub Pages，所以主動要求重建
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo '::warning::沒能主動重建 Pages'
+
+      - name: 需要人工處理的事寫進 Issue
+        run: |
+          [ -s "$UPDATE_NOTES" ] || exit 0
+          title='陣容資料：需要人工處理'
+          { cat "$UPDATE_NOTES"; printf '\n\n每天自動檢查，內容會直接更新在這裡。處理完可以關閉。\n'; } > body.md
+          num=$(gh issue list --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -n "$num" ]; then gh issue edit "$num" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
