@@ -1,0 +1,94 @@
+BaronNashor|Attack Fighter|BaronNashor19_UniqueTrait|收集一怪樂團全部 5 名成員，且最強的馬爾札哈造成 60000 傷害
+Rakan|Magic Assassin|Rakan19_UniqueTrait/Choreographer|8 等以上連勝 4 場或連敗 3 場
+Smeech|Attack Specialist|Jazz/Mosher|9 等，啟動 9 個以上非專屬羈絆
+Sona|Magic Specialist|Sona19_UniqueTrait/Collab|10 等，合作棋子在戰鬥中被激勵 20 次
+Akali_TrueDamage|Magic Fighter|TrueDamage/Akali_TrueDamage19_UniqueTrait|累積 320 True Damage 獎勵（未解鎖 K/DA 阿卡莉）
+AkaliKDA|Attack Assassin|KDA|K/DA 不重複棋子總星數達 12（未解鎖 True Damage 阿卡莉）
+Aphelios|Attack Marksman|Heartsteel|擁有 2 星亞盧妮或犽凝
+DrMundo|Magic Tank|DrMundo19_UniqueTrait/Manager|
+Gwen|Magic Fighter|IonicSpark/Gwen19_UniqueTrait|Ionic Spark 粉絲歡呼 250 次
+Janna|Magic Caster|Janna19_UniqueTrait/Heavenscale/Prodigy|剎雅在場時賺取 25 金利息
+LeeSin|Attack Fighter|Heavenscale|剎雅在場時對玩家造成 40 傷害
+MissFortune|Attack Caster|MissFortune19_UniqueTrait/Hitmaker|
+Mordekaiser|Magic Fighter|Pentakill|殺五社不重複棋子總星數達 9
+Nidalee|Magic Fighter|Nidalee19_UniqueTrait/Choreographer|
+Nunu|Magic Specialist|Nunu19_UniqueTrait/Frontman|
+Pyke|Attack Fighter|DemonVision/Renegade|7 等，戰鬥結束時有 85 金以上
+Rell|Magic Tank|RnB/Rell19_UniqueTrait|
+Taliyah|Magic Caster|OceanSong/Encore|每種費用各有一隻棋子從海灘流行樂格子開戰
+Teemo|Magic Caster|GlitterBomb/Teemo19_UniqueTrait|累積 900 超流行熱度
+TwistedFate|Magic Marksman|TwistedFate19_UniqueTrait/Trickshot|
+Vi|Attack Fighter|EDM/Juggernaut|
+Vladimir|Magic Fighter|Virtuosos/Arcanist|8 等，前兩排只放 1 隻棋子
+Zeri|Attack Caster|Zeri19_UniqueTrait/Swiftstriker|
+19_Ahri|Magic Caster|KDA/Choreographer|
+Alistar|Magic Tank|Alistar19_UniqueTrait|7 等，把鎖子甲裝在法師或射手身上
+Alune|Magic Caster|Heartsteel/Manager/Prodigy|7 等，4 隻不同的心鋼之聲或不世之才
+Aurora|Magic Caster|IonicSpark/Renegade|
+Garen|Attack Tank|Garen19_UniqueTrait/Choreographer|
+Graves|Attack Fighter|OceanSong/Renegade|
+Jhin|Attack Specialist|Virtuosos/Encore|
+Jinx|Attack Marksman|IonicSpark/Hitmaker|7 等，一隻 Ionic Spark 或金曲製造機棋子帶滿 3 件裝備
+Kayle|Magic Marksman|Pentakill/Swiftstriker|7 等，4 隻不同的殺五社或迅捷先鋒
+Leona|Magic Tank|KDA/Bodyguard/Manager|
+Locke|Magic Assassin|DemonVision/Swiftstriker|
+Mel|Magic Caster|RnB/Arcanist|
+Shyvana|Magic Tank|IonicSpark/Frontman|
+Thresh|Magic Tank|Virtuosos/Frontman|敵人被古典樂迷住累計 275 秒
+Vayne|Attack Marksman|DemonVision/Trickshot|7 等，搖滾樂或炫技射手不重複棋子總星數達 5
+Wukong|Attack Tank|Heavenscale|剎雅在場時友軍造成 25000 傷害
+Xayah|Attack Caster|Heavenscale/Hitmaker|
+Yasuo|Attack Fighter|TrueDamage/Mosher|7 等，True Damage 或殺戮者不重複棋子總星數達 6
+Yone|Attack Fighter|Heartsteel/Mosher|
+Yorick|Magic Tank|Pentakill/Juggernaut|
+Yuumi|Magic Caster|Illbeats/Encore|
+Zac|Magic Tank|OceanSong/Juggernaut|7 等，5 隻不同的海灘流行樂或重裝戰士
+Amumu|Magic Tank|Amumu19_UniqueTrait|
+Bard|Magic Marksman|Jazz/Swiftstriker|
+Braum|Magic Tank|Illbeats/Juggernaut|
+Briar|Attack Assassin|IonicSpark/Mosher|
+Draven|Attack Caster|Illbeats/Trickshot|
+Ekko|Magic Tank|TrueDamage/Juggernaut/Prodigy|
+Evelynn|Magic Fighter|KDA/Renegade|3 隻不同的 K/DA 或叛徒
+Galio|Magic Tank|Jazz/Frontman|
+KSante|Attack Tank|Heartsteel/Bodyguard|
+Kaisa|Attack Marksman|KDA/Trickshot|
+Malzahar|Magic Caster|Malzahar19_UniqueTrait/Prodigy|
+Senna|Attack Caster|TrueDamage/Hitmaker|
+Swain|Magic Tank|DemonVision/Arcanist/Frontman|
+Syndra|Magic Caster|OceanSong/Choreographer|
+Tibbers|Attack Tank|IonicSpark/Bodyguard|2 星安妮帶 1 件裝備
+Viego|Attack Fighter|Pentakill/Choreographer/Mosher|
+Annie|Magic Tank|IonicSpark/Arcanist/Juggernaut|
+Ashe|Attack Marksman|OceanSong/Swiftstriker|一隻海灘流行樂棋子帶 2 件裝備
+Camille|Attack Fighter|DemonVision/Mosher|
+Ezreal|Attack Caster|Heartsteel/Encore|
+Gragas|Magic Tank|KDA/Juggernaut|
+Illaoi|Magic Tank|Illbeats/Frontman|
+Jax|Magic Fighter|EDM/Bodyguard/Swiftstriker|
+Karthus|Magic Caster|Pentakill/Arcanist|
+Lucian|Attack Caster|Jazz/Hitmaker/Encore|
+Lulu|Magic Caster|GlitterBomb/Choreographer|啟動超流行時，超流行棋子施放 10 次技能
+Lux|Magic Caster|IonicSpark/Prodigy|
+Nasus|Magic Tank|Virtuosos/Bodyguard|
+Qiyana|Attack Fighter|TrueDamage/Renegade|
+RenataGlasc|Magic Caster|Virtuosos/Choreographer|
+Renekton|Attack Tank|OceanSong/Frontman|
+Samira|Attack Caster|Virtuosos/Renegade/Trickshot|古典樂、叛徒或炫技射手棋子帶 2 件裝備
+Seraphine|Magic Caster|Seraphine19_IndieTrait|2 階段選秀前重抽 4 次
+Tristana|Attack Caster|GlitterBomb/Hitmaker|啟動超流行時取得 5 次擊殺
+Elise|Magic Tank|IonicSpark/Frontman|
+Gnar|Hybrid Specialist|Pentakill/Trickshot|
+Katarina|Magic Fighter|Virtuosos/Mosher|
+Kayn|Attack Fighter|Heartsteel/Mosher|
+Kennen|Magic Tank|TrueDamage/Bodyguard|
+Kobuko|Magic Tank|GlitterBomb/Frontman|2 星希格斯帶 1 件裝備
+Lillia|Magic Tank|KDA/Bodyguard|
+Neeko|Magic Caster|KDA/Encore/Prodigy|
+Olaf|Attack Tank|Pentakill/DemonVision/Juggernaut|
+Sett|Attack Tank|Heartsteel/Frontman|
+Taric|Magic Tank|OceanSong/Juggernaut|
+Varus|Attack Caster|DemonVision/Encore|
+Yunara|Attack Marksman|IonicSpark/Swiftstriker|
+Ziggs|Magic Marksman|GlitterBomb/Arcanist/Swiftstriker|
+Zoe|Magic Caster|OceanSong/Arcanist|

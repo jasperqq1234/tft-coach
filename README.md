@@ -1,0 +1,33 @@
+# 定陣台
+
+聯盟戰棋 Set 19 的定陣參考頁。手動點選手上的棋子和散件，頁面會排出適合的陣容，並列出怎麼過渡、解鎖和營運。
+
+所有資料都由使用者自己輸入，不讀取遊戲畫面、記憶體或網路封包，也不使用 Riot API。目前只有電腦寬螢幕版面。
+
+## 使用
+
+直接用瀏覽器打開 `index.html`。它是打包好的單一檔案，不需要安裝。
+
+## 開發
+
+需要 Node.js 16 以上，沒有其他相依套件。
+
+| 指令 | 用途 |
+| --- | --- |
+| `node tft-coach/tools/update.mjs` | 改版後重抓資料並重新打包 |
+| `node tft-coach/tools/bundle.mjs` | 只重新打包 `index.html` |
+| `node tft-coach/tools/test.cjs` | 驗算機率和開局反推 |
+
+原始碼在 `tft-coach/`，根目錄的 `index.html` 是產生出來的，不要直接改。`routes.js`（中文步驟）和 `elite.js`（菁英推薦）要人工更新。
+
+## 數字怎麼來
+
+- 前四率、勝率、平均名次：MetaTFT，金牌到翡翠。是所有玩家的平均，不是單局勝率。
+- 成型率：用商店機率模擬 1,000 局。收入、同行拿走的張數和古典樂的累積速度是估計值。
+- 燈號標準是作者訂的，還沒有經過大量實戰驗證。
+
+## 資料來源
+
+[MetaTFT](https://www.metatft.com/comps)、[TFTAcademy](https://tftacademy.com/tierlist/comps)、[OP.GG × TFT Labs 菁英推薦](https://op.gg/zh-tw/tft/challenger-picks)，棋子和裝備圖片來自 Riot Data Dragon。
+
+這是玩家自製的非官方工具，與 Riot Games 無關，也未獲其認可。遊戲名稱與圖片的權利屬於 Riot Games。

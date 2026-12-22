@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
+<title>定陣台</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>定陣台</h1>
+  <div class="state" id="state"></div>
+  <button id="reset" type="button">新的一局</button>
+</header>
+<main>
+  <section id="input" aria-label="我的牌">
+    <div class="sec"><div class="row"><h2>散件</h2><small>左鍵加，右鍵減</small></div><div id="parts" class="parts"></div></div>
+    <details class="sec" id="itemsBox"><summary><h2>成裝</h2><span id="itemsHave"></span></summary><div id="items" class="items"></div></details>
+    <div class="sec grow"><div class="row"><h2>棋子</h2><input id="q" type="search" placeholder="搜尋名字或羈絆，Enter 加第一個" autocomplete="off"></div>
+      <div id="mine" class="mine"></div><div id="traits" class="traits"></div><div id="pool" class="pool"></div></div>
+  </section>
+  <section id="list" aria-label="陣容排名"><div id="banner" aria-live="polite"></div>
+    <div class="tools"><div class="seg" id="kind"></div><div class="seg" id="sort"></div></div>
+    <div id="rows"></div></section>
+  <section id="detail" aria-label="陣容步驟"></section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="data.js"></script><script src="routes.js"></script><script src="elite.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
