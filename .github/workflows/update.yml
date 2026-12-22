@@ -22,12 +22,11 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      UPDATE_NOTES: ${{ runner.temp }}/notes.md
     steps:
       - uses: actions/checkout@v5
 
       - name: 抓資料並重新打包
-        run: node tft-coach/tools/update.mjs
+        run: UPDATE_NOTES="$RUNNER_TEMP/notes.md" node tft-coach/tools/update.mjs
 
       - name: 上線前檢查
         run: node tft-coach/tools/check.cjs
@@ -45,8 +44,9 @@ jobs:
 
       - name: 需要人工處理的事寫進 Issue
         run: |
+          UPDATE_NOTES="$RUNNER_TEMP/notes.md"
           [ -s "$UPDATE_NOTES" ] || exit 0
           title='陣容資料：需要人工處理'
-          { cat "$UPDATE_NOTES"; printf '\n\n每天自動檢查，內容會直接更新在這裡。處理完可以關閉。\n'; } > body.md
+          { cat "$UPDATE_NOTES"; printf '\n\n每天自動檢查，內容會直接更新在這裡。處理完可以關閉。\n'; } > "$RUNNER_TEMP/body.md"
           num=$(gh issue list --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
-          if [ -n "$num" ]; then gh issue edit "$num" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
+          if [ -n "$num" ]; then gh issue edit "$num" --body-file "$RUNNER_TEMP/body.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"; fi
