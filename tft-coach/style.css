@@ -53,3 +53,4 @@ table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:5px 12p
 .ty,.vs{white-space:nowrap} @media(max-width:1500px){.comp .ty{display:none}}
 #fresh{color:var(--dim);font-size:13px;white-space:nowrap} #fresh.old{color:var(--wait)}
 button:disabled{opacity:.45;cursor:default} button:disabled:hover{border-color:var(--line)}
+.fin{display:flex;align-items:center;gap:14px} .fin .seg button{padding:2px 12px;font-size:14px} .from{color:var(--dim);font-size:13px;margin-bottom:8px} h4 small{font-weight:400;margin-left:6px} .hex.add{outline:2px dashed var(--ink);outline-offset:-1px}

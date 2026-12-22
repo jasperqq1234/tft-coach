@@ -55,11 +55,16 @@
   // 手上這些棋子已經啟動哪些羈絆
   const traits = (E, st) => { const c = {}; for (const id of Object.keys(st.units)) for (const t of E.data.units[id].t) if (TH[t]) c[t] = (c[t] || 0) + 1; return Object.entries(c).map(([t, n]) => ({ t, n, th: TH[t], on: n >= TH[t] })).sort((a, b) => b.on - a.on || b.n / b.th - a.n / a.th); };
 
+  // 沒有站位的棋子：坦克和鬥士從前排中間找空位，其他人從後排找
+  function place(a, units) { const used = new Set(a.filter(u => !u.add).map(u => u.b)), mid = [3, 2, 4, 1, 5, 0, 6]; for (const u of a.filter(u => u.add)) { const rows = /Tank|Fighter/.test(units[u.id].r) ? [0, 1, 2, 3] : [3, 2, 1, 0]; u.b = rows.flatMap(y => mid.map(x => y * 7 + x)).find(b => !used.has(b)); used.add(u.b); } }
   function setup(data, routes, elite = {}) {
     const kinds = [0, 0, 0, 0, 0]; for (const u of Object.values(data.units)) if (u.c <= 5 && !u.u) kinds[u.c - 1]++;
     const made = {}; for (const [k, v] of Object.entries(data.items)) made[[...v.r].sort().join('+')] = k;
     const comps = Object.entries(routes).map(([slug, r]) => {
-      const c = data.comps[slug], k = [...kinds]; for (const u of c.final) { const x = data.units[u.id]; if (x.u && x.c <= 5) k[x.c - 1]++; }
+      const raw = data.comps[slug], lvs = Object.keys(raw.boards || {}), want = r.type === 'reroll' ? 8 : 9, main = lvs.sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0] || null;
+      // 棋子用 MetaTFT 這個等級最多人用的組合，裝備和站位用 TFTAcademy；沒有的位置由 place 補
+      const board = lv => { const b = raw.boards?.[lv]; if (!b) return raw.final; const a = b.u.map(id => ({ ...(raw.final.find(u => u.id === id) || { id, s: 1, i: [], add: 1 }) })).sort((x, y) => data.units[x.id].c - data.units[y.id].c); place(a, data.units); return a; };
+      const c = { ...raw, final: board(main), main, board }, k = [...kinds]; for (const u of c.final) { const x = data.units[u.id]; if (x.u && x.c <= 5) k[x.c - 1]++; }
       const wants = []; for (const u of c.final) for (const i of u.i) if (data.items[i]) wants.push({ i, u: u.id, w: u.id === r.carry ? 1 : u.id === r.tank ? .85 : .55 });
       const el = elite[slug] || null; return { slug, ...r, ...c, kinds: k, wants, elite: el, eopen: (el?.open || []).map(x => data.units[uid(x)] ? uid(x) : Object.keys(data.units).find(i => i.startsWith('DA_' + x + '19'))) };
     });

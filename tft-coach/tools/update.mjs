@@ -2,7 +2,7 @@
 // 原則：資料怪怪的就沿用上一次的，不要讓網站壞掉；需要人工處理的事寫進 notes。
 // 每個來源只請求一次。OP.GG 條款禁止程式抓取，所以這裡不碰 OP.GG（菁英推薦在 elite.js 人工整理）。
 import https from 'node:https'; import zlib from 'node:zlib'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { matchClusters, strongUnlisted } from './match.mjs';
+import { matchClusters, strongUnlisted, levelBoards } from './match.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const once = (url, bin) => new Promise((ok, no) => https.get(url, { headers: { 'accept-encoding': 'gzip', 'user-agent': 'Mozilla/5.0' } }, r => {
   if (r.statusCode !== 200) { r.resume(); return no(new Error(r.statusCode + ' ' + url)); }
@@ -18,9 +18,10 @@ const ITEMS = { RedBuff: 'RecurveBow+RecurveBow', Evenshroud: 'NegatronCloak+Gia
 const PARTS = ['BFSword', 'RecurveBow', 'NeedlesslyLargeRod', 'TearOfTheGoddess', 'ChainVest', 'NegatronCloak', 'GiantsBelt', 'SparringGloves'];
 
 const dd = 'https://ddragon.leagueoflegends.com', V = (await J(dd + '/api/versions.json'))[0];
-const [ch, it, tr, cs, cd, page] = await Promise.all([J(`${dd}/cdn/${V}/data/zh_TW/tft-champion.json`), J(`${dd}/cdn/${V}/data/zh_TW/tft-item.json`), J(`${dd}/cdn/${V}/data/zh_TW/tft-trait.json`),
+const [ch, it, tr, cs, cd, co, page] = await Promise.all([J(`${dd}/cdn/${V}/data/zh_TW/tft-champion.json`), J(`${dd}/cdn/${V}/data/zh_TW/tft-item.json`), J(`${dd}/cdn/${V}/data/zh_TW/tft-trait.json`),
   J('https://api-hc.metatft.com/tft-comps-api/comps_stats?queue=1100&patch=current&days=3&rank=EMERALD,GOLD,PLATINUM&permit_filter_adjustment=true'),
   J('https://api-hc.metatft.com/tft-comps-api/comps_data?queue=1100'),
+  J('https://api-hc.metatft.com/tft-comps-api/comp_options?queue=1100&patch=current&days=3&rank=EMERALD,GOLD,PLATINUM&permit_filter_adjustment=true').catch(e => { console.log('各等級陣容抓不到', e.message); return null; }),
   get('https://tftacademy.com/tierlist/comps/set-19-samira-qiyana')]);
 if (cs.filter_adjustment.rank_filter !== 'EMERALD,GOLD,PLATINUM') throw new Error('MetaTFT 改了牌位範圍：' + cs.filter_adjustment.rank_filter);
 if (cs.filter_adjustment.sample_size < 100000) { console.log('樣本只有 ' + cs.filter_adjustment.sample_size + '，可能剛改版，這次先不更新'); process.exit(0); }
@@ -50,11 +51,15 @@ const list = SLUGS.map(slug => {
     notes.push(`${r.name}：${c ? 'TFTAcademy 的最終陣容改了' + (lost.length ? '，不再有' + lost.map(id => units[id]?.n || id).join('、') : '') : 'TFTAcademy 已下架這套'}，目前沿用舊攻略`);
     const { n, avg, top4, win, ...keep } = old.comps[slug]; c = keep;
   }
-  return { slug, carry: r.carry, final: c.final.map(u => u.id), c };
+  return { slug, carry: r.carry, core, final: c.final.map(u => u.id), c };
 });
 // 勝率：MetaTFT 的分類編號會變，所以每次用棋子重新比對
 const found = matchClusters(list, cs.results, cd.results.data.cluster_details);
 for (const { slug, c } of list) { const s = found.get(slug); comps[slug] = { ...c, n: 0, ...(s && s.n >= 1000 && { n: s.n, avg: s.avg, top4: s.top4, win: s.win }) }; if (!comps[slug].n && old.comps[slug]?.n) notes.push(globalThis.ROUTES[slug].name + '：MetaTFT 目前找不到夠多的對應資料，頁面先不顯示勝率'); }
+// 最終棋子：8、9、10 等各自最多人用的組合。來源不能用時沿用舊的
+const co_ok = co?.results?.options && String(co.cluster_id) === String(cs.cluster_id) && co.filter_adjustment?.rank_filter === cs.filter_adjustment.rank_filter;
+if (!co_ok) notes.push('MetaTFT 的各等級陣容這次不能用，8、9、10 等的棋子沿用上一次的');
+for (const { slug, core } of list) { const s = found.get(slug), b = co_ok ? s ? levelBoards(co.results.options[s.id], core, id => units[id]) : {} : old.comps[slug]?.boards; if (b && Object.keys(b).length) comps[slug].boards = b; else delete comps[slug].boards; }
 const ok = SLUGS.filter(k => comps[k].n).length; if (ok < SLUGS.length * .6) throw new Error(`只有 ${ok}/${SLUGS.length} 套對得到勝率，可能換季或格式變了`);
 // 還沒收錄、但值得補的陣容
 for (const g of guides) if (/^[SA]/.test(g.tier) && !globalThis.ROUTES[g.compSlug.replace('set-19-', '')]) notes.push(`TFTAcademy 新的 ${g.tier} 級陣容還沒收錄：${g.metaTitle || g.compSlug}`);
