@@ -2,7 +2,12 @@ name: 每日更新陣容資料
 
 on:
   schedule:
-    - cron: '17 22 * * *'   # 台灣時間每天早上 6:17（GitHub 忙的時候會晚一點）
+    # GitHub 的排程常晚 3 到 4 小時，偶爾整次漏掉，所以排 5 次互相備援；當天更新過就跳過
+    - cron: '23 16 * * *'   # 台灣 00:23
+    - cron: '41 19 * * *'   # 台灣 03:41
+    - cron: '17 22 * * *'   # 台灣 06:17
+    - cron: '37 1 * * *'    # 台灣 09:37
+    - cron: '53 4 * * *'    # 台灣 12:53
   workflow_dispatch:         # 在 Actions 頁面可以手動按
   push:                      # 改了更新程式或陣容路線時也跑一次
     branches: [main]
@@ -24,27 +29,40 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # 排程可能延遲，要拿最新的版本，不是排程當下的
+
+      - name: 今天更新過了嗎
+        id: today
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(node tft-coach/tools/today.cjs)" = yes ]; then echo '今天已經更新過'; echo 'skip=true' >> "$GITHUB_OUTPUT"; else echo '今天還沒更新，開始更新'; fi
 
       - name: 抓資料並重新打包
+        if: steps.today.outputs.skip != 'true'
         run: UPDATE_NOTES="$RUNNER_TEMP/notes.md" node tft-coach/tools/update.mjs
 
       - name: 上線前檢查
+        if: steps.today.outputs.skip != 'true'
         run: node tft-coach/tools/check.cjs
 
       - name: 有變動才上傳
+        if: steps.today.outputs.skip != 'true'
         run: |
           git add -A
           if git diff --cached --quiet; then echo '沒有變動'; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "更新陣容資料 $(TZ=Asia/Taipei date +%F)"
+          git commit -m "更新陣容資料 $(date -u -d '+8 hours' +%F)"
           git push
           # 機器人的上傳不一定會觸發 GitHub Pages，所以主動要求重建
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo '::warning::沒能主動重建 Pages'
 
       - name: 需要人工處理的事寫進 Issue
+        if: steps.today.outputs.skip != 'true'
         run: |
           UPDATE_NOTES="$RUNNER_TEMP/notes.md"
+          [ -f "$UPDATE_NOTES" ] || exit 0   # 這次沒更新，不要動 Issue
           title='陣容資料：需要人工處理'
           num=$(gh issue list --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
           if [ ! -s "$UPDATE_NOTES" ]; then   # 都處理完了，把舊提醒關掉
